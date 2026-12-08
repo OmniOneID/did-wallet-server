@@ -25,6 +25,7 @@ import lombok.ToString;
 import org.omnione.did.base.db.constant.WalletServiceStatus;
 import org.omnione.did.base.db.domain.WalletServiceInfo;
 import org.omnione.did.data.model.did.DidDocument;
+import org.omnione.did.wallet.v1.agent.helper.PublishCertificateHelper;
 
 import java.time.Instant;
 import java.time.ZoneId;
@@ -53,6 +54,7 @@ public class GetWalletEntityInfoReqDto {
     private DidDocument didDocument;
     private String createdAt;
     private String updatedAt;
+    private String certificateVc;
 
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneId.systemDefault());
     private static String formatInstant(Instant instant) {
@@ -69,7 +71,7 @@ public class GetWalletEntityInfoReqDto {
                         .name(t.getName())
                         .status(t.getStatus())
                         .serverUrl(t.getServerUrl())
-                        .certificateUrl(t.getCertificateUrl())
+                        .certificateUrl(PublishCertificateHelper.getCertificateVcURL(t))
                         .createdAt(formatInstant(t.getCreatedAt()))
                         .updatedAt(formatInstant(t.getUpdatedAt()))
                         .build())
@@ -84,10 +86,27 @@ public class GetWalletEntityInfoReqDto {
                         .name(t.getName())
                         .status(t.getStatus())
                         .serverUrl(t.getServerUrl())
-                        .certificateUrl(t.getCertificateUrl())
+                        .certificateUrl(PublishCertificateHelper.getCertificateVcURL(t))
                         .didDocument(didDocument)
                         .createdAt(formatInstant(t.getCreatedAt()))
                         .updatedAt(formatInstant(t.getUpdatedAt()))
+                        .build())
+                .orElse(null);
+    }
+
+    public static GetWalletEntityInfoReqDto fromEntity(WalletServiceInfo walletService, DidDocument didDocument, String certificateVc) {
+        return Optional.ofNullable(walletService)
+                .map(t -> GetWalletEntityInfoReqDto.builder()
+                        .id(t.getId())
+                        .did(t.getDid())
+                        .name(t.getName())
+                        .status(t.getStatus())
+                        .serverUrl(t.getServerUrl())
+                        .certificateUrl(PublishCertificateHelper.getCertificateVcURL(t))
+                        .didDocument(didDocument)
+                        .createdAt(formatInstant(t.getCreatedAt()))
+                        .updatedAt(formatInstant(t.getUpdatedAt()))
+                        .certificateVc(certificateVc)
                         .build())
                 .orElse(null);
     }

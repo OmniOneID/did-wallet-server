@@ -32,5 +32,5 @@ import lombok.Setter;
 @NoArgsConstructor
 @Builder
 public class VerifyAdminIdUniqueResDto {
-    private boolean isUnique;
+    private boolean unique;
 }
