@@ -7,7 +7,7 @@ plugins {
 }
 
 group = 'org.omnione.did'
-version = '2.0.0'
+version = '3.0.0'
 
 java {
     sourceCompatibility = '21'
@@ -40,6 +40,7 @@ dependencies {
 
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-aop'
     implementation 'org.springframework.boot:spring-boot-starter-security'
     annotationProcessor "org.springframework.boot:spring-boot-configuration-processor"
 
@@ -75,6 +76,9 @@ dependencies {
     runtimeOnly 'org.postgresql:postgresql'
 
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'io.jsonwebtoken:jjwt-api:0.12.5'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.5'
+    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.5'
 
     // Query DSL
     implementation 'io.github.openfeign.querydsl:querydsl-jpa:6.11'
@@ -156,4 +160,9 @@ tasks.named('processResources') {
     if (!Boolean.valueOf(skipFrontendBuild)) {
         dependsOn('npm_build', 'copyFrontResources')
     }
+}
+
+// ArticleLog targetId expressions refer to controller argument names.
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs += ['-parameters']
 }
