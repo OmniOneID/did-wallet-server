@@ -24,8 +24,9 @@ import org.omnione.did.base.db.domain.Wallet;
 import org.omnione.did.base.db.domain.WalletServiceInfo;
 import org.omnione.did.base.exception.ErrorCode;
 import org.omnione.did.base.exception.OpenDidException;
-import org.omnione.did.base.utils.BaseMultibaseUtil;
 import org.omnione.did.base.utils.RandomUtil;
+import org.omnione.did.common.exception.CommonSdkException;
+import org.omnione.did.common.util.multibase.BaseMultibaseUtil;
 import org.omnione.did.common.util.DateTimeUtil;
 import org.omnione.did.common.util.JsonUtil;
 import org.omnione.did.core.exception.CoreException;
@@ -36,6 +37,7 @@ import org.omnione.did.data.model.did.Proof;
 import org.omnione.did.data.model.enums.did.ProofType;
 import org.omnione.did.data.model.provider.Provider;
 import org.omnione.did.wallet.v1.admin.service.query.WalletServiceQueryService;
+import org.omnione.did.wallet.v1.agent.helper.PublishCertificateHelper;
 import org.omnione.did.wallet.v1.agent.service.query.WalletQueryService;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
@@ -148,10 +150,15 @@ public class WalletServiceImpl implements WalletService {
             // Generate Provider object.
             Provider provider = new Provider();
             provider.setDid(walletServiceInfo.getDid());
-            provider.setCertVcRef(walletServiceInfo.getCertificateUrl());
+            provider.setCertVcRef(PublishCertificateHelper.getCertificateVcURL(walletServiceInfo));
 
             // Encode DID Document.
-            String encodedDidDocument = BaseMultibaseUtil.encode(holderDidDocument.toJson().getBytes(StandardCharsets.UTF_8), MultiBaseType.base64url);
+            final String encodedDidDocument;
+            try {
+                encodedDidDocument = BaseMultibaseUtil.encode(holderDidDocument.toJson().getBytes(StandardCharsets.UTF_8), MultiBaseType.base64url);
+            } catch (CommonSdkException e) {
+                throw new OpenDidException(ErrorCode.ENCODING_FAILED);
+            }
 
             // Generate Proof object.
             Proof proof = new Proof();
