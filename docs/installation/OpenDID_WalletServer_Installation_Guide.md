@@ -18,8 +18,8 @@ puppeteer:
 Open DID Wallet Server Installation And Operation Guide
 ==
 
-- Date: 2025-05-29
-- Version: v2.0.0
+- Date: 2026-11-03
+- Version: v3.0.0
 
 Table of Contents
 ==
@@ -32,24 +32,21 @@ Table of Contents
 - [2. Preparation](#2-preparation)
   - [2.1. Git Installation](#21-git-installation)
   - [2.2. PostgreSQL Installation](#22-postgresql-installation)
+  - [2.3. Installing Node.js](#23-installing-nodejs)
 - [3. Cloning the Source Code from GitHub](#3-cloning-the-source-code-from-github)
   - [3.1. Cloning the Source Code](#31-cloning-the-source-code)
   - [3.2. Directory Structure](#32-directory-structure)
 - [4. How to Run the Server](#4-how-to-run-the-server)
-  - [4.1. Running with IntelliJ IDEA (Gradle Support)](#41-running-with-intellij-idea-gradle-support)
-    - [4.1.1. Installing and Setting Up IntelliJ IDEA](#411-installing-and-setting-up-intellij-idea)
-    - [4.1.2. Opening the Project in IntelliJ](#412-opening-the-project-in-intellij)
-    - [4.1.3. Gradle Build](#413-gradle-build)
-    - [4.1.4. Running the Server](#414-running-the-server)
-    - [4.1.5. Database Installation](#415-database-installation)
-    - [4.1.6. Server Configuration](#416-server-configuration)
+  - [4.1. Running with an IDE (Gradle and React Projects)](#41-running-with-an-ide-gradle-and-react-projects)
+    - [4.1.1. Running the Backend (Spring Boot) in IntelliJ IDEA](#411-running-the-backend-spring-boot-in-intellij-idea)
+    - [4.1.2. Running the Frontend (React) in VS Code](#412-running-the-frontend-react-in-vs-code)
   - [4.2. Running the Server Using Console Commands](#42-running-the-server-using-console-commands)
     - [4.2.1. Gradle Build Command](#421-gradle-build-command)
     - [4.2.2. Running the Server](#422-running-the-server)
     - [4.2.3. Database Installation](#423-database-installation)
     - [4.2.4. Server Configuration](#424-server-configuration)
   - [4.3. Running with Docker](#43-running-with-docker)
-- [5. Configuration Guide.](#5-configuration-guide)
+- [5. Configuration Guide](#5-configuration-guide)
   - [5.1. application.yml](#51-applicationyml)
     - [5.1.1. Spring Basic Settings](#511-spring-basic-settings)
     - [5.1.2. Jackson Basic Settings](#512-jackson-basic-settings)
@@ -61,16 +58,21 @@ Table of Contents
     - [5.3.1. Spring Liquibase Settings](#531-spring-liquibase-settings)
     - [5.3.2. DataSource Settings](#532-datasource-settings)
     - [5.3.3. JPA Settings](#533-jpa-settings)
-  - [5.4. wallet.yml](#54-walletyml)
+  - [5.4. application-wallet.yml](#54-application-walletyml)
     - [5.4.1. Wallet Access Information Configuration](#541-wallet-access-information-configuration)
-  - [5.5. blockchain.properties](#55-blockchainproperties)
-    - [5.5.1. Blockchain Integration Configuration](#551-blockchain-integration-configuration)
+  - [5.5. application-blockchain.yml](#55-application-blockchainyml)
+    - [5.5.1. Blockchain Configuration](#551-blockchain-configuration)
+  - [5.6. blockchain.properties](#56-blockchainproperties)
+    - [5.6.1. Blockchain Integration Configuration](#561-blockchain-integration-configuration)
+  - [5.7. application-lss.yml](#57-application-lssyml)
+  - [5.8. application-spring-docs.yml](#58-application-spring-docsyml)
       - [EVM Network Configuration](#evm-network-configuration)
       - [EVM Contract Configuration](#evm-contract-configuration)
 - [6. Profile Configuration and Usage](#6-profile-configuration-and-usage)
-  - [6.1. Profile Overview (`sample`, `dev`)](#61-profile-overview-sample-dev)
+  - [6.1. Profile Overview (`sample`, `dev`, `lss`)](#61-profile-overview-sample-dev-lss)
     - [6.1.1. `sample` Profile](#611-sample-profile)
     - [6.1.2. `dev` Profile](#612-dev-profile)
+    - [6.1.3. `lss` Profile](#613-lss-profile)
   - [6.2. How to Configure Profiles](#62-how-to-configure-profiles)
     - [6.2.1. Running the Server Using an IDE](#621-running-the-server-using-an-ide)
     - [6.2.2. Running the Server Using Console Commands](#622-running-the-server-using-console-commands)
@@ -143,6 +145,29 @@ To run the Wallet server, a database installation is required, and Open DID uses
 <br/>
 
 
+## 2.3. Installing Node.js
+
+To run the React-based Wallet Admin Console, you need to install both `Node.js` and `npm`.
+
+npm (Node Package Manager) is used to install and manage dependencies required for frontend development.
+
+After installation is complete, you can verify that it was installed correctly with the following commands:
+
+```bash
+node --version
+npm --version
+```
+
+> **Reference Links**  
+> - [Official Node.js Download Page](https://nodejs.org/)  
+> - It is recommended to install the LTS (Long Term Support) version.  
+
+> ✅ Installation Check Tip  
+> If running `node -v` and `npm -v` outputs version information, the installation was successful.
+
+<br/>
+
+
 # 3. Cloning the Source Code from GitHub
 
 ## 3.1. Cloning the Source Code
@@ -173,34 +198,44 @@ did-wallet-server
 ├── CODE_OF_CONDUCT.md
 ├── CONTRIBUTING.md
 ├── dependencies-license.md
+├── LICENSE
 ├── MAINTAINERS.md
 ├── README.md
+├── README_ko.md
 ├── RELEASE-PROCESS.md
 ├── SECURITY.md
 ├── docs
-│   ├── api
-│       └── Wallet_API.md
-│   ├── errorCode
-│       └── Wallet_ErrorCode.md
-│   ├── installation
-│       └── OpenDID_WalletServer_InstallationAndOperation_Guide.md
-│   └── db
-│       └── OpenDID_TableDefinition_Wallet.md
+│   ├── admin
+│   │   ├── OpenDID_WalletAdmin_Operation_Guide.md
+│   │   └── OpenDID_WalletAdmin_Operation_Guide_ko.md
+│   ├── api
+│   │   ├── Wallet_API.md
+│   │   └── Wallet_API_ko.md
+│   ├── db
+│   │   ├── OpenDID_TableDefinition_Wallet.md
+│   │   └── OpenDID_TableDefinition_Wallet_ko.md
+│   ├── errorCode
+│   │   ├── Wallet_ErrorCode.md
+│   │   └── Wallet_ErrorCode_ko.md
+│   └── installation
+│       ├── OpenDID_WalletServer_Installation_Guide.md
+│       └── OpenDID_WalletServer_Installation_Guide_ko.md
 └── source
-    └── wallet
+    ├── Dockerfile
+    ├── did-wallet-admin
+    └── did-wallet-server
+        ├── README.md
+        ├── build.gradle
         ├── gradle
         ├── libs
-            └── did-sdk-common-2.0.0.jar
-            └── did-blockchain-sdk-server-2.0.0.jar
-            └── did-core-sdk-server-2.0.0..jar
-            └── did-crypto-sdk-server-2.0.0.jar
-            └── did-datamodel-server-2.0.0.jar
-            └── did-wallet-sdk-server-2.0.0.jar
-            └── did-zkp-sdk-server-2.0.0.jar
-        ├── sample
+        │   ├── did-blockchain-sdk-server-2.0.0.jar
+        │   ├── did-common-sdk-server-3.0.0.jar
+        │   ├── did-core-sdk-server-2.0.0.jar
+        │   ├── did-crypto-sdk-server-3.0.0.jar
+        │   ├── did-datamodel-sdk-server-2.0.0.jar
+        │   ├── did-wallet-sdk-server-2.0.0.jar
+        │   └── did-zkp-sdk-server-2.0.0.jar
         └── src
-        └── build.gradle
-        └── README.md
 ```
 
 | Name                    | Description                                  |
@@ -241,26 +276,30 @@ The project source is located under the `source` directory, and depending on the
 
 3. **Building with Docker**: You can build the server as a Docker image and run it as a Docker container. This method ensures consistency across environments and makes deployment and scaling easier.
    
-## 4.1. Running with IntelliJ IDEA (Gradle Support)
+## 4.1. Running with an IDE (Gradle and React Projects)
+
+The Open DID project consists of a backend (Spring Boot) and a frontend (React), which can be developed and run in IntelliJ IDEA and VS Code respectively.
+
+### 4.1.1. Running the Backend (Spring Boot) in IntelliJ IDEA
 
 IntelliJ IDEA is a widely used Integrated Development Environment (IDE) for Java development. It supports build tools like Gradle, making project setup and dependency management very convenient. Since the Open DID server is built using Gradle, you can easily configure and run the server within IntelliJ IDEA.
 
-### 4.1.1. Installing and Setting Up IntelliJ IDEA
+#### 1. Installing and Setting Up IntelliJ IDEA
 1. Install IntelliJ. (Refer to the link below for installation instructions)
 
 > **Reference Links**
 > - [Download IntelliJ IDEA](https://www.jetbrains.com/idea/download/)
 
-### 4.1.2. Opening the Project in IntelliJ
+#### 2. Opening the Project in IntelliJ
 - Launch IntelliJ and select `File -> New -> Project` from Existing Sources. When the file selection window appears, choose the 'source/did-wallet-server' folder from the repository cloned in [3.1. Cloning the Source Code](#31-cloning-the-source-code)
 - When the project opens, the `build.gradle` file will be automatically recognized.
 - Gradle will automatically download the necessary dependency files. Please wait until this process is completed.
 
-### 4.1.3. Gradle Build
+#### 3. Gradle Build
 - In the Gradle tab in IntelliJ IDEA, run `Tasks -> build -> build`.
 - Once the build is successfully completed, the project will be ready for execution.
 
-### 4.1.4. Running the Server
+#### 4. Running the Server
 - In the Gradle tab of IntelliJ IDEA, select `Tasks -> application -> bootRun` and run it.
 - Gradle will automatically build and run the server.
 - Check the console log for the message "Started [ApplicationName] in [time] seconds" to confirm that the server has started successfully.
@@ -271,15 +310,48 @@ IntelliJ IDEA is a widely used Integrated Development Environment (IDE) for Java
 > - When the sample profile is set, the server will run without required configurations (e.g., database). For more details, refer to [6. Profile Configuration and Usage](#6-profile-configuration-and-usage)
 
 
-### 4.1.5. Database Installation
+#### 5. Database Installation
 The Wallet server stores the necessary data for operation in a database, so a database must be installed to run the server. The Open DID server uses the PostgreSQL database. There are several ways to install the PostgreSQL server, but using Docker is the simplest and easiest method. For PostgreSQL installation instructions, please refer to [2.2. PostgreSQL Installation](#22-postgresql-installation)
 
 <br/>
 
-### 4.1.6. Server Configuration
+#### 6. Server Configuration
 - The server settings must be modified according to the deployment environment to ensure stable operation. For example, you need to adjust configuration elements such as database connection information, port numbers, email integration details, etc., based on the specific environment.
 - The server configuration files are located at `src/main/resource/config.`
 - For detailed configuration instructions, please refer to [5. Configuration Guide.](#5-configuration-guide)
+
+<br/>
+
+---
+
+### 4.1.2. Running the Frontend (React) in VS Code
+
+The Wallet Admin Console is based on React and can be run separately in VS Code. This is useful for frontend development or checking the UI.
+
+#### 1. Installing VS Code
+
+- [Download VS Code](https://code.visualstudio.com/)
+
+#### 2. Opening the Project
+
+- Open the `source/did-wallet-admin/frontend` directory in VS Code
+
+#### 3. Installing Dependencies
+
+```bash
+npm install
+```
+
+#### 4. Starting the Development Server
+
+```bash
+npm run dev
+```
+
+- Default URL: [http://localhost:5173](http://localhost:5173)
+
+> **Note:**  
+> The backend (Spring Boot server) must be running separately. The API server address for the frontend can be set in `vite.config.ts` or a configuration file.
 
 <br/>
 
@@ -308,7 +380,7 @@ This section provides instructions on how to run the Open DID server using conso
       cd build/libs
       ls
     ```
-- This command generates the file `did-wallet-server-2.0.0.jar`.
+- This command generates the file `did-wallet-server-3.0.0.jar`.
 
 <br/>
 
@@ -316,7 +388,7 @@ This section provides instructions on how to run the Open DID server using conso
 Run the server using the built JAR file:
 
 ```bash
-java -jar did-wallet-server-2.0.0.jar
+java -jar did-wallet-server-3.0.0.jar
 ```
 
 > **Note**
@@ -342,7 +414,7 @@ The Wallet server stores the necessary data for operation in a database, so a da
 
 <br/>
 
-# 5. Configuration Guide.
+# 5. Configuration Guide
 
 This chapter provides guidance on each configuration value included in all of the server's configuration files. Each setting is a crucial element that controls the server's behavior and environment, so proper configuration is necessary for stable server operation. Refer to the descriptions and examples for each item to apply the appropriate settings for your environment.
 
@@ -406,7 +478,8 @@ The server settings define the port number on which the application will listen 
 The Wallet service communicates with the TAS server. You can configure the address of the TAS server you have set up.
 * `tas.url`:  
     - The URL of the TAS (Trust Anchor Service). It can be used for authentication or trust verification.
-    - Example: `http://localhost:8090/contextpath/tas`
+    - It is set in `application-tas.yml`. The server adds `/tas` to this address.
+    - Example: `http://localhost:8090`
 
 <br/>
 
@@ -490,7 +563,7 @@ JPA settings control how the application interacts with the database, significan
 
 <br/>
 
-## 5.4. wallet.yml
+## 5.4. application-wallet.yml
 - Role: Configures the wallet file information used by the server.
 
 - Location: `src/main/resources/config`
@@ -507,12 +580,18 @@ JPA settings control how the application interacts with the database, significan
 
 <br/>
 
-## 5.5. blockchain.properties
+## 5.5. application-blockchain.yml
+### 5.5.1. Blockchain Configuration
+ * `blockchain.file-path`:
+    - Sets the location of the [5.6. blockchain.properties](#56-blockchainproperties) file.
+    - Example: `/path/to/your/blockchain.properties`
+
+## 5.6. blockchain.properties
 - Role: Configures blockchain server information to be integrated with the CA server. When you install the Hyperledger Besu network according to '5.3. Step 3: Blockchain Installation' in the [Open DID Installation Guide], private keys, certificates, and server connection information configuration files are automatically generated. In blockchain.properties, you configure the paths where these files are located and the network name entered during Hyperledger Besu installation.
 
 - Location: `src/main/resources/properties`
 
-### 5.5.1. Blockchain Integration Configuration 
+### 5.6.1. Blockchain Integration Configuration 
 
 #### EVM Network Configuration
 
@@ -548,9 +627,91 @@ JPA settings control how the application interacts with the database, significan
 
 <br/>
 
+#### Fabric Network Configuration
+
+- `fabric.configFilePath:`: 
+  - Path of the Hyperledger Fabric connection information file. The file is created automatically when the Hyperledger Fabric test network is installed.
+  - Example: {yourpath}/connection-org1.json
+
+- `fabric.privateKeyFilePath:`: 
+  - Path of the private key file that the Hyperledger Fabric client uses to sign and authenticate transactions.
+  - Example: {yourpath}/{private key file name}
+
+- `fabric.certificateFilePath:`: 
+  - Path of the Hyperledger Fabric client certificate.
+  - Example: /etc/hyperledger/fabric/certs/cert.pem
+
+- `fabric.networkName:`: 
+  - Name of the private network (channel) used by Hyperledger Fabric. Set the channel name entered when the test network was installed.
+  - Example: mychannel
+
+- `fabric.chaincodeName:`: 🔒
+  - Name of the Open DID chaincode used by Hyperledger Fabric. This value is fixed to 'opendid'.
+  - Example: opendid
+
+<br/>
+
+## 5.7. application-lss.yml
+- Role: Configures integration with the LSS (Ledger Service Server). When the `lss` profile is active, the Wallet server reads DID Documents from LSS instead of the blockchain.
+
+- Location: `src/main/resources/config`
+
+* `lss.url`:
+    - LSS server address.
+    - Example: `http://127.0.0.1:8098`
+
+* LSS API Key:
+    - The Wallet server sends the LSS API key in the `X-API-Key` header. Register the key issued by LSS as `API_KEY_LSS` in Server Configuration of the Admin Console. If it is not registered, LSS calls fail with `SSRVWLT01101`.
+
+<br/>
+
+## 5.8. application-spring-docs.yml
+
+- Role: Manages SpringDoc and Swagger UI settings in the application.
+
+- Location: `src/main/resources/`
+
+* `springdoc.swagger-ui.path`: 🔒
+  - Defines the URL path to access Swagger UI.
+  - Example: `/swagger-ui.html`
+
+* `springdoc.swagger-ui.groups-order`: 🔒
+  - Specifies the order for displaying API groups in Swagger UI.
+  - Example: `ASC`
+
+* `springdoc.swagger-ui.operations-sorter`: 🔒
+  - Sorts API endpoints in Swagger UI by HTTP method.
+  - Example: `method`
+
+* `springdoc.swagger-ui.disable-swagger-default-url`: 🔒
+  - Disables the default Swagger URL.
+  - Example: `true`
+
+* `springdoc.swagger-ui.display-request-duration`: 🔒
+  - Sets whether to display request duration in Swagger UI.
+  - Example: `true`
+
+* `springdoc.api-docs.path`: 🔒
+  - Defines the path where API documentation is served.
+  - Example: `/api-docs`
+
+* `springdoc.show-actuator`: 🔒
+  - Sets whether to display Actuator endpoints in API documentation.
+  - Example: `true`
+
+* `springdoc.default-consumes-media-type`: 🔒
+  - Sets the default media type for request bodies in API documentation.
+  - Example: `application/json`
+
+* `springdoc.default-produces-media-type`: 🔒
+  - Sets the default media type for response bodies in API documentation.
+  - Example: `application/json`
+
+<br/>
+
 # 6. Profile Configuration and Usage
 
-## 6.1. Profile Overview (`sample`, `dev`)
+## 6.1. Profile Overview (`sample`, `dev`, `lss`)
 The Wallet server supports two profiles, `dev` and `sample`, to allow operation in various environments.
 
 Each profile is designed to apply the appropriate settings for its environment. By default, the Wallet server is configured to use the `sample` profile, which is designed to run the server independently without connecting to external services such as a database or blockchain. The `sample` profile is ideal for testing API calls, allowing developers to quickly verify the basic functionality of the application. This profile returns fixed response data for all API calls, making it useful in early development environments.
@@ -567,6 +728,9 @@ The `dev` profile includes settings suited for the development environment and i
 
 <br/>
 
+### 6.1.3. `lss` Profile
+The `lss` profile is used together with `dev` (for example, `dev,lss`). The Wallet server reads DID Documents from LSS instead of the blockchain, so blockchain configuration is not required. Set `lss.url` (5.7) and register `API_KEY_LSS` in the Admin Console.
+
 ## 6.2. How to Configure Profiles
 This section explains how to switch profiles for each server operation method.
 
@@ -580,7 +744,7 @@ This section explains how to switch profiles for each server operation method.
 - **Specify Profile:** Add the option `--spring.profiles.active={profile}` to the server startup command to activate the desired profile.
   
   ```bash
-  java -jar build/libs/did-wallet-server-2.0.0.jar --spring.profiles.active={profile}
+  java -jar build/libs/did-wallet-server-3.0.0.jar --spring.profiles.active={profile}
   ```
 
 - **Apply Configuration:** The configuration file corresponding to the activated profile will be applied.
@@ -725,6 +889,6 @@ docker-compose up -d
 This command runs the PostgreSQL container in the background. The PostgreSQL server will start based on the configured environment variables, and the database will be prepared. You can proceed with the integration settings to allow your application to use this database.
 
 <!-- References -->
-[Open DID Installation Guide]: https://github.com/OmniOneID/did-release/blob/develop/release-V2.0.0.0/OpenDID_Installation_Guide-V2.0.0.0_ko.md
+[Open DID Installation Guide]: https://github.com/OmniOneID/did-release/blob/main/release-V3.0.0.0/OpenDID_Installation_Guide-V3.0.0.0.md
 [Open DID Admin Console Guide]: ../admin/OpenDID_WalletAdmin_Operation_Guide_ko.md
 [DID Besu Contract]: https://github.com/OmniOneID/did-besu-contract
